@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MyAboki Naira Rates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky converter beside a grid of rate cards; stacks to one column on phones. */
+:root{
+  --bg:#f2f6f3; --surface:#ffffff; --surface-2:#e8efea; --line:#d3ded7;
+  --fg:#0e1d16; --muted:#55675d;
+  --accent:#0b7a4c; --accent-ink:#ffffff;
+  --up:#15803d; --down:#b4232c; --warn:#9a6700;
+  --shadow:0 1px 2px rgba(14,29,22,.06),0 10px 28px rgba(14,29,22,.08);
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1411; --surface:#131e19; --surface-2:#1b2922; --line:#263830;
+    --fg:#e8f2ec; --muted:#8fa59a;
+    --accent:#34d399; --accent-ink:#04231a;
+    --up:#4ade80; --down:#f87171; --warn:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1411; --surface:#131e19; --surface-2:#1b2922; --line:#263830;
+  --fg:#e8f2ec; --muted:#8fa59a;
+  --accent:#34d399; --accent-ink:#04231a;
+  --up:#4ade80; --down:#f87171; --warn:#fbbf24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 23px var(--f-display);flex:none}
+h1{font:700 25px/1.1 var(--f-display);letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);font-size:12px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.tag.ok{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+.tag.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.switch{display:inline-flex;align-items:center;gap:9px;background:none;border:0;padding:4px 2px;font-size:13px}
+.switch .track{width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch[aria-checked="true"] .track{background:var(--accent)}
+.switch[aria-checked="true"] .track::after{transform:translateX(16px)}
+.sel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 16px;font-weight:600;font-size:13px;transition:filter .15s,transform .1s;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:var(--surface-2);color:var(--fg)}
+.btn svg{width:15px;height:15px}
+.btn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:3px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width 1s linear}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr) 360px}
+  .conv{position:sticky;top:16px}
+  .jump{display:none!important}
+}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.search{position:relative;flex:1 1 200px;min-width:0}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 36px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.legend{margin:0 0 14px;font-size:12px;color:var(--muted)}
+.legend b{color:var(--fg);font-weight:600}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.is-sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card-main{all:unset;display:flex;flex-direction:column;gap:9px;padding:14px;width:100%;box-sizing:border-box;position:relative;z-index:1;cursor:pointer}
+.card-main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r)}
+.wm{position:absolute;right:-6px;bottom:-24px;font:700 96px/1 var(--f-display);opacity:.055;pointer-events:none;z-index:0;direction:ltr;white-space:nowrap}
+.c-head{display:flex;align-items:center;gap:8px;padding-right:30px}
+.flag{font-size:20px;line-height:1}
+.code{font:700 17px var(--f-display);letter-spacing:-.01em}
+.c-name{color:var(--muted);font-size:12px;margin-top:-5px}
+.spark-wrap{position:relative;height:30px}
+.spark-wrap.up{color:var(--up)} .spark-wrap.down{color:var(--down)} .spark-wrap.flat{color:var(--muted);opacity:.7}
+.spark-wrap svg{display:block;width:100%;height:100%;overflow:visible}
+.spark-wrap .dot{position:absolute;right:0;width:7px;height:7px;border-radius:50%;background:currentColor;transform:translate(50%,-50%)}
+.c-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lbl{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.val{display:block;font:600 15px var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:6px;margin-left:-3px;padding:1px 3px}
+@keyframes fUp{from{background:color-mix(in srgb,var(--up) 30%,transparent)}to{background:transparent}}
+@keyframes fDown{from{background:color-mix(in srgb,var(--down) 30%,transparent)}to{background:transparent}}
+.val.f-up{animation:fUp 1s ease-out}
+.val.f-down{animation:fDown 1s ease-out}
+.c-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.chg{font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font-variant-numeric:tabular-nums}
+.chg.up{color:var(--up)} .chg.down{color:var(--down)} .chg.flat{color:var(--muted)}
+.c-detail{font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;font-variant-numeric:tabular-nums}
+.star{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:17px;line-height:1;display:grid;place-items:center;opacity:.55;transition:opacity .15s,color .15s,background .15s}
+.star:hover{opacity:1;background:var(--surface-2)}
+.star[aria-pressed="true"]{color:#d99a0b;opacity:1}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 12px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r)}
+.empty .btn{margin-top:12px}
+.skel{height:190px;border-radius:var(--r);background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* Converter */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
+.field{background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.field.out{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.field label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field-row{display:flex;align-items:center;gap:10px}
+.field-row input,.field-row output{flex:1;min-width:0;font:700 28px/1.15 var(--f-display);letter-spacing:-.02em;background:none;border:0;padding:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.field-row input:focus-visible{outline:none}
+.field:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.field-row select{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-weight:600;font-size:13px}
+.swap-row{display:flex;justify-content:center;margin:-10px 0;position:relative;z-index:1}
+.swap{width:38px;height:38px;border-radius:50%;border:3px solid var(--surface);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;transition:transform .25s}
+.swap:hover{transform:rotate(180deg)}
+.swap svg{width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.chip:hover{background:var(--surface-2)}
+.meta{margin:12px 0 14px;display:grid;gap:6px;font-size:12.5px}
+.meta div{display:flex;justify-content:space-between;gap:12px}
+.meta dt{color:var(--muted);flex:none} .meta dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.conv .btn{width:100%;justify-content:center}
+.foot{margin-top:22px;font-size:11.5px;color:var(--muted);text-align:center}
+
+.toast{position:fixed;left:50%;bottom:0;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px);z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media (max-width:420px){
+  .field-row input,.field-row output{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">₦</div>
+      <div style="min-width:0">
+        <h1>Naira Rates</h1>
+        <div class="sub"><span id="status" class="tag">Connecting</span><span id="updated">Loading rates…</span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="switch" id="auto" role="switch" aria-checked="true" type="button"><span class="track"></span>Auto-check</button>
+      <select class="sel" id="interval" aria-label="How often to check for new rates">
+        <option value="60">1 min</option>
+        <option value="300" selected>5 min</option>
+        <option value="900">15 min</option>
+      </select>
+      <button class="btn" id="refresh" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+  <div class="layout">
+    <main>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search currency" autocomplete="off" aria-label="Search currency">
+        </div>
+        <div class="seg" role="group" aria-label="Sort rates" id="sort">
+          <button type="button" data-sort="default" aria-pressed="true">Default</button>
+          <button type="button" data-sort="high" aria-pressed="false">Highest</button>
+          <button type="button" data-sort="move" aria-pressed="false">Top mover</button>
+        </div>
+        <div class="seg" role="group" aria-label="Filter">
+          <button type="button" id="favOnly" aria-pressed="false">★ Starred</button>
+        </div>
+        <a class="btn ghost jump" href="#converter">Convert ↓</a>
+      </div>
+      <p class="legend"><b>Buy</b> is what dealers pay you for foreign cash. <b>Sell</b> is what dealers charge you.</p>
+      <div class="cards" id="cards" aria-live="polite"></div>
+      <p class="foot">Black market rates from Aboki Forex, updated hourly at the source. Indicative only, so confirm with your dealer before you trade.</p>
+    </main>
+
+    <aside class="panel conv" id="converter" aria-labelledby="conv-h">
+      <div class="panel-head"><h2 id="conv-h">Converter</h2></div>
+      <div class="field">
+        <label for="amt">You send</label>
+        <div class="field-row">
+          <input id="amt" type="text" inputmode="decimal" value="100" autocomplete="off">
+          <select id="from" aria-label="Currency you send"></select>
+        </div>
+      </div>
+      <div class="swap-row">
+        <button class="swap" id="swap" type="button" aria-label="Swap currencies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v14"/><path d="M3 14l4 4 4-4"/><path d="M17 20V6"/><path d="M13 10l4-4 4 4"/></svg>
+        </button>
+      </div>
+      <div class="field out">
+        <label for="out">You receive</label>
+        <div class="field-row">
+          <output id="out" aria-live="polite">0.00</output>
+          <select id="to" aria-label="Currency you receive"></select>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <dl class="meta">
+        <div><dt>Rate</dt><dd id="rate">--</dd></div>
+        <div><dt>Basis</dt><dd id="basis">--</dd></div>
+        <div><dt>Next check</dt><dd id="next">--</dd></div>
+      </dl>
+      <button class="btn" id="copy" type="button">Copy result</button>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KEY="myaboki-prefs-v1", HKEY="myaboki-hist-v1", API="/api/rates";
+  var META={
+    USD:{name:"US Dollar",sym:"$",flag:"🇺🇸"},
+    EUR:{name:"Euro",sym:"€",flag:"🇪🇺"},
+    GBP:{name:"British Pound",sym:"£",flag:"🇬🇧"},
+    GHS:{name:"Ghanaian Cedi",sym:"₵",flag:"🇬🇭"},
+    ZAR:{name:"South African Rand",sym:"R",flag:"🇿🇦"},
+    CAD:{name:"Canadian Dollar",sym:"C$",flag:"🇨🇦"},
+    AED:{name:"UAE Dirham",sym:"AED",flag:"🇦🇪"},
+    CNY:{name:"Chinese Yuan",sym:"¥",flag:"🇨🇳"},
+    AUD:{name:"Australian Dollar",sym:"A$",flag:"🇦🇺"},
+    XOF:{name:"West African CFA Franc",sym:"CFA",flag:"🌍"},
+    XAF:{name:"Central African CFA Franc",sym:"FCFA",flag:"🌍"}
+  };
+  var PREF=["USD","EUR","GBP","GHS","ZAR","CAD","AED","CNY","AUD","XOF","XAF"];
+  var nf=new Intl.NumberFormat("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+  var $=function(s){return document.querySelector(s)};
+  var r2=function(v){return Math.round(v*100)/100};
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+
+  var state={rates:{},order:[],loaded:false,error:null,stale:false,asOf:null,fetching:false,
+    sel:null,from:"USD",to:"NGN",amt:100,query:"",sort:"default",onlyFav:false,favs:{},
+    auto:true,interval:300,left:300};
+  var hist={ts:null,h:{}};
+
+  try{
+    var p=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(p){
+      (p.favs||[]).forEach(function(c){state.favs[c]=true});
+      if(typeof p.auto==="boolean")state.auto=p.auto;
+      if([60,300,900].indexOf(p.interval)>-1)state.interval=p.interval;
+      if(["default","high","move"].indexOf(p.sort)>-1)state.sort=p.sort;
+    }
+    var hh=JSON.parse(localStorage.getItem(HKEY)||"null");
+    if(hh&&hh.h)hist=hh;
+  }catch(e){}
+  state.left=state.interval;
+  function savePrefs(){try{localStorage.setItem(KEY,JSON.stringify({favs:Object.keys(state.favs),auto:state.auto,interval:state.interval,sort:state.sort}))}catch(e){}}
+  function saveHist(){try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}}
+
+  function num(v){v=Number(v);return isFinite(v)&&v>0?v:null}
+
+  function apply(d){
+    var src=d&&d.rates;
+    if(!src||typeof src!=="object")throw new Error("Bad response");
+    var next={},codes=[];
+    Object.keys(src).forEach(function(k){
+      var code=String(k).toUpperCase();
+      if(!/^[A-Z]{3}$/.test(code))return;
+      var buy=num(src[k]&&src[k].buy),sell=num(src[k]&&src[k].sell);
+      if(!buy||!sell)return;
+      var m=META[code]||{name:code,sym:code,flag:"🌍"};
+      next[code]={code:code,name:m.name,sym:m.sym,flag:m.flag,buy:buy,sell:sell,change:null,series:[],low:buy,high:buy};
+      codes.push(code);
+    });
+    if(!codes.length)throw new Error("No rates in response");
+    codes.sort(function(a,b){
+      var ia=PREF.indexOf(a),ib=PREF.indexOf(b);
+      ia=ia<0?99:ia;ib=ib<0?99:ib;
+      if(ia!==ib)return ia-ib;
+      return a<b?-1:1;
+    });
+
+    var when=new Date(d.timestamp);
+    if(isNaN(when.getTime()))when=new Date();
+    var tsKey=d.timestamp||when.toISOString().slice(0,13);
+    if(hist.ts!==tsKey){
+      codes.forEach(function(c){
+        var h=hist.h[c]||(hist.h[c]=[]);
+        h.push([tsKey,next[c].buy]);
+        if(h.length>48)h.shift();
+      });
+      hist.ts=tsKey;saveHist();
+    }
+    var prev=state.rates;
+    codes.forEach(function(c){
+      var h=hist.h[c]||[];
+      next[c].series=h.map(function(x){return x[1]});
+      if(h.length>=2)next[c].change=r2(h[h.length-1][1]-h[h.length-2][1]);
+      if(next[c].series.length){
+        next[c].low=Math.min.apply(null,next[c].series);
+        next[c].high=Math.max.apply(null,next[c].series);
+      }
+      next[c].flash=prev[c]&&(prev[c].buy!==next[c].buy||prev[c].sell!==next[c].sell)?(next[c].buy>=prev[c].buy?"up":"down"):"";
+    });
+
+    state.rates=next;state.order=codes;state.loaded=true;state.error=null;
+    state.stale=!!d.stale;state.asOf=when;
+    if(!next[state.from]&&state.from!=="NGN")state.from=codes[0];
+    if(!next[state.to]&&state.to!=="NGN")state.to="NGN";
+    fillSelects();renderChips();renderCards(true);renderConv();paintStatus();
+  }
+
+  function load(manual){
+    if(state.fetching)return;
+    state.fetching=true;
+    var b=$("#refresh");b.disabled=true;b.classList.add("spin");
+    fetch(API,{headers:{Accept:"application/json"},cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+      .then(function(d){apply(d);if(manual)toast(state.stale?"Showing the last saved rates":"Rates checked")})
+      .catch(function(){
+        state.error=true;
+        if(!state.loaded)renderCards();
+        paintStatus();
+        if(manual)toast("Couldn't reach the rates service");
+      })
+      .then(function(){
+        state.fetching=false;state.left=state.interval;
+        b.disabled=false;b.classList.remove("spin");paintTimer();
+      });
+  }
+
+  function spark(c){
+    var h=c.series;
+    if(h.length<2){
+      return '<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="14" x2="100" y2="14" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/></svg>';
+    }
+    var min=Math.min.apply(null,h),max=Math.max.apply(null,h),span=max-min||1;
+    var pts=h.map(function(v,i){return [i/(h.length-1)*100,26-((v-min)/span)*24]});
+    var d=pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");
+    var last=pts[pts.length-1];
+    return '<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg><i class="dot" style="top:'+(last[1]/28*100).toFixed(1)+'%"></i>';
+  }
+
+  function visible(){
+    var q=state.query.trim().toLowerCase();
+    var list=state.order.map(function(k){return state.rates[k]}).filter(function(c){
+      if(state.onlyFav&&!state.favs[c.code])return false;
+      return !q||c.code.toLowerCase().indexOf(q)>-1||c.name.toLowerCase().indexOf(q)>-1;
+    });
+    if(state.sort==="high")list.sort(function(a,b){return b.buy-a.buy});
+    else if(state.sort==="move")list.sort(function(a,b){return Math.abs(b.change||0)-Math.abs(a.change||0)});
+    else list.sort(function(a,b){return (state.favs[b.code]?1:0)-(state.favs[a.code]?1:0)});
+    return list;
+  }
+
+  function renderCards(flash){
+    var el=$("#cards");
+    if(!state.loaded){
+      if(state.error){
+        el.innerHTML='<div class="empty">Couldn\'t load rates. Check your connection and try again.<br><button class="btn" type="button" data-act="retry">Try again</button></div>';
+      }else{
+        var s="";for(var i=0;i<8;i++)s+='<div class="skel"></div>';
+        el.innerHTML=s;
+      }
+      return;
+    }
+    var list=visible();
+    if(!list.length){
+      el.innerHTML='<div class="empty">'+(state.onlyFav&&!state.query?'No starred currencies yet. Tap the star on a card to pin it.':'No currency matches “'+esc(state.query)+'”.')+'<br><button class="btn ghost" type="button" data-act="clear">Clear filters</button></div>';
+      return;
+    }
+    el.innerHTML=list.map(function(c){
+      var sel=state.sel===c.code,fav=!!state.favs[c.code];
+      var ch=c.change,dir=ch===null||ch===0?"flat":(ch>0?"up":"down");
+      var fc=flash&&c.flash?(" f-"+c.flash):"";
+      var chip=ch===null?"—":(dir==="flat"?"0.00":(ch>0?"▲ ":"▼ ")+nf.format(Math.abs(ch)));
+      var detail=c.series.length>1?"Seen here: low ₦"+nf.format(c.low)+" · high ₦"+nf.format(c.high):"Trend builds up after the next hourly update";
+      return '<article class="card'+(sel?" is-sel":"")+'" data-code="'+esc(c.code)+'">'+
+        '<span class="wm" aria-hidden="true">'+esc(c.sym)+'</span>'+
+        '<button class="card-main" type="button" data-act="select" aria-pressed="'+sel+'" aria-label="'+esc(c.name)+', buy '+nf.format(c.buy)+' naira, sell '+nf.format(c.sell)+' naira">'+
+          '<span class="c-head"><span class="flag">'+c.flag+'</span><span class="code">'+esc(c.code)+'</span></span>'+
+          '<span class="c-name">'+esc(c.name)+'</span>'+
+          '<span class="spark-wrap '+dir+'">'+spark(c)+'</span>'+
+          '<span class="c-prices">'+
+            '<span><span class="lbl">Buy</span><span class="val'+fc+'">₦'+nf.format(c.buy)+'</span></span>'+
+            '<span><span class="lbl">Sell</span><span class="val'+fc+'">₦'+nf.format(c.sell)+'</span></span>'+
+          '</span>'+
+          '<span class="c-foot"><span class="chg '+dir+'">'+chip+'</span><span>Spread ₦'+nf.format(r2(c.sell-c.buy))+'</span></span>'+
+          (sel?'<span class="c-detail">'+detail+'</span>':'')+
+        '</button>'+
+        '<button class="star" type="button" data-act="star" aria-pressed="'+fav+'" aria-label="'+(fav?"Unpin ":"Pin ")+esc(c.code)+'">'+(fav?"★":"☆")+'</button>'+
+      '</article>';
+    }).join("");
+  }
+
+  // Converter. Buy = what dealers pay you. Sell = what dealers charge you.
+  function fillSelects(){
+    var opts='<option value="NGN">🇳🇬 NGN</option>'+state.order.map(function(k){var c=state.rates[k];return '<option value="'+esc(k)+'">'+c.flag+' '+esc(k)+'</option>'}).join("");
+    $("#from").innerHTML=opts;$("#to").innerHTML=opts;
+    $("#from").value=state.from;$("#to").value=state.to;
+  }
+  function calc(a){
+    var f=state.rates[state.from],t=state.rates[state.to];
+    if(state.from===state.to)return a;
+    if(state.from==="NGN")return t?a/t.sell:0;
+    if(state.to==="NGN")return f?a*f.buy:0;
+    return f&&t?a*f.buy/t.sell:0;
+  }
+  function basisText(){
+    var f=state.rates[state.from],t=state.rates[state.to];
+    if(state.from===state.to)return "Same currency";
+    if(state.from==="NGN")return t?"Sell rate ₦"+nf.format(t.sell)+" per "+state.to:"--";
+    if(state.to==="NGN")return f?"Buy rate ₦"+nf.format(f.buy)+" per "+state.from:"--";
+    return "Buy "+state.from+", sell "+state.to;
+  }
+  function fmtRate(x){return x>=1?nf.format(x):x.toLocaleString("en-NG",{maximumSignificantDigits:3})}
+  function renderChips(){
+    var amts=state.from==="NGN"?[10000,50000,100000,500000]:[50,100,500,1000];
+    $("#chips").innerHTML=amts.map(function(v){return '<button class="chip" type="button" data-amt="'+v+'">'+v.toLocaleString("en-NG")+'</button>'}).join("");
+  }
+  function renderConv(){
+    if(!state.loaded){$("#out").textContent="0.00";$("#rate").textContent="--";$("#basis").textContent="--";return}
+    $("#out").textContent=nf.format(calc(state.amt));
+    $("#rate").textContent="1 "+state.from+" = "+fmtRate(calc(1))+" "+state.to;
+    $("#basis").textContent=basisText();
+  }
+
+  function paintStatus(){
+    var s=$("#status"),u=$("#updated");
+    if(!state.loaded){
+      s.className="tag"+(state.error?" warn":"");
+      s.textContent=state.error?"Offline":"Connecting";
+      u.textContent=state.error?"Couldn't load rates":"Loading rates…";
+      return;
+    }
+    var ageMin=(Date.now()-state.asOf.getTime())/60000;
+    var late=state.stale||state.error||ageMin>90;
+    s.className="tag "+(late?"warn":"ok");
+    s.textContent=late?"Delayed":"Live";
+    var now=new Date(),sameDay=state.asOf.toDateString()===now.toDateString();
+    var t=state.asOf.toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"});
+    u.textContent="Rates from "+(sameDay?t:state.asOf.toLocaleDateString("en-NG",{day:"numeric",month:"short"})+", "+t);
+  }
+  function paintTimer(){
+    var bar=$("#bar");
+    bar.style.transition=state.left===state.interval?"none":"";
+    bar.style.width=state.auto?((1-state.left/state.interval)*100)+"%":"0%";
+    $("#next").textContent=state.auto?(state.left>=60?Math.ceil(state.left/60)+" min":state.left+" s"):"Off";
+  }
+
+  var tt;
+  function toast(msg){
+    var t=$("#toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},2200);
+  }
+
+  // Events
+  $("#cards").addEventListener("click",function(e){
+    var b=e.target.closest("[data-act]");if(!b)return;
+    var act=b.getAttribute("data-act");
+    if(act==="retry"){load(true);return}
+    if(act==="clear"){state.query="";state.onlyFav=false;$("#q").value="";$("#favOnly").setAttribute("aria-pressed","false");renderCards();return}
+    var card=b.closest(".card");if(!card)return;
+    var code=card.getAttribute("data-code");
+    if(act==="star"){
+      if(state.favs[code]){delete state.favs[code];toast(code+" unpinned")}else{state.favs[code]=true;toast(code+" pinned to the top")}
+      savePrefs();renderCards();return;
+    }
+    if(act==="select"){
+      if(state.sel===code){state.sel=null;renderCards();return}
+      state.sel=code;state.from=code;state.to="NGN";
+      $("#from").value=code;$("#to").value="NGN";
+      renderChips();renderConv();renderCards();
+      toast("Converter set to "+code+" → NGN");
+    }
+  });
+  $("#q").addEventListener("input",function(e){state.query=e.target.value;if(state.loaded)renderCards()});
+  $("#sort").addEventListener("click",function(e){
+    var b=e.target.closest("[data-sort]");if(!b)return;
+    state.sort=b.getAttribute("data-sort");savePrefs();
+    Array.prototype.forEach.call($("#sort").children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    if(state.loaded)renderCards();
+  });
+  $("#favOnly").addEventListener("click",function(e){
+    state.onlyFav=!state.onlyFav;e.currentTarget.setAttribute("aria-pressed",String(state.onlyFav));
+    if(state.loaded)renderCards();
+  });
+  $("#auto").addEventListener("click",function(e){
+    state.auto=!state.auto;e.currentTarget.setAttribute("aria-checked",String(state.auto));
+    state.left=state.interval;savePrefs();paintTimer();
+  });
+  $("#interval").addEventListener("change",function(e){
+    state.interval=+e.target.value;state.left=state.interval;savePrefs();paintTimer();
+  });
+  $("#refresh").addEventListener("click",function(){load(true)});
+  $("#amt").addEventListener("input",function(e){
+    state.amt=parseFloat(e.target.value.replace(/,/g,""))||0;renderConv();
+  });
+  $("#from").addEventListener("change",function(e){state.from=e.target.value;renderChips();renderConv()});
+  $("#to").addEventListener("change",function(e){state.to=e.target.value;renderConv()});
+  $("#swap").addEventListener("click",function(){
+    var t=state.from;state.from=state.to;state.to=t;
+    $("#from").value=state.from;$("#to").value=state.to;
+    renderChips();renderConv();
+  });
+  $("#chips").addEventListener("click",function(e){
+    var b=e.target.closest("[data-amt]");if(!b)return;
+    state.amt=+b.getAttribute("data-amt");$("#amt").value=state.amt;renderConv();
+  });
+  $("#copy").addEventListener("click",function(){
+    var txt=nf.format(calc(state.amt));
+    var done=function(){toast("Copied "+txt+" "+state.to)};
+    var fail=function(){toast("Couldn't copy. Select the amount and copy it.")};
+    try{navigator.clipboard.writeText(txt).then(done,fail)}catch(e){fail()}
+  });
+
+  setInterval(function(){
+    if(state.loaded)paintStatus();
+    if(!state.auto||state.fetching)return;
+    state.left-=1;
+    if(state.left<=0){load(false);return}
+    paintTimer();
+  },1000);
+
+  // First paint
+  $("#auto").setAttribute("aria-checked",String(state.auto));
+  $("#interval").value=String(state.interval);
+  Array.prototype.forEach.call($("#sort").children,function(x){x.setAttribute("aria-pressed",x.getAttribute("data-sort")===state.sort?"true":"false")});
+  fillSelects();renderChips();renderCards();renderConv();paintTimer();
+  load(false);
+})();
+</script>
+</body>
+</html>
