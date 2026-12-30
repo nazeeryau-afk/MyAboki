@@ -2,6 +2,12 @@
   "outputDirectory": "public",
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "myaboki-one\\.vercel\\.app" }],
+      "destination": "https://myaboki-rates.vercel.app/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "myaboki-one\\.vercel\\.app" }],
       "destination": "https://myaboki-rates.vercel.app/:path*",
