@@ -11,6 +11,27 @@ const STALE_MAX_MS = 24 * 60 * 60 * 1000;
 
 let cache = null; // { at: number, data: object }
 
+// Shown when ABOKI_API_KEY is unset so the page still loads. Not live market data.
+const SAMPLE = {
+  base: "NGN",
+  source: "Sample data",
+  timestamp: "2026-01-01T12:00:00.000Z",
+  sample: true,
+  rates: {
+    USD: { buy: 1500, sell: 1520 },
+    EUR: { buy: 1620, sell: 1645 },
+    GBP: { buy: 1900, sell: 1930 },
+    GHS: { buy: 95, sell: 102 },
+    ZAR: { buy: 82, sell: 88 },
+    CAD: { buy: 1080, sell: 1105 },
+    AED: { buy: 405, sell: 415 },
+    CNY: { buy: 205, sell: 215 },
+    AUD: { buy: 980, sell: 1005 },
+    XOF: { buy: 2.4, sell: 2.6 },
+    XAF: { buy: 2.4, sell: 2.6 },
+  },
+};
+
 function normalize(raw) {
   const rates = {};
   const source = raw && raw.rates && typeof raw.rates === "object" ? raw.rates : {};
@@ -46,7 +67,9 @@ module.exports = async function handler(req, res) {
 
   const key = process.env.ABOKI_API_KEY;
   if (!key) {
-    return res.status(500).json({ error: "ABOKI_API_KEY is not set on the server" });
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    return res.status(200).json({ ...SAMPLE, stale: false });
   }
 
   const now = Date.now();

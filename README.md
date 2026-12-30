@@ -29,6 +29,14 @@ npx vercel dev
 
 Open the address it prints (usually http://localhost:3000).
 
+On a Node host that is not Vercel:
+
+```
+ABOKI_API_KEY=your-key npm start
+```
+
+That serves `public/` and `/api/rates` on port 3000, or on `PORT` if it is set. Without a key, `/api/rates` returns labeled sample rates so the page still loads.
+
 ## How the quota is protected
 
 Aboki updates once an hour and allows 100 requests a day per key.

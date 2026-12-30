@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MyAboki Naira Rates</title>
+<meta property="og:title" content="MyAboki Naira Rates">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -263,7 +269,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
   var r2=function(v){return Math.round(v*100)/100};
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 
-  var state={rates:{},order:[],loaded:false,error:null,stale:false,asOf:null,fetching:false,
+  var state={rates:{},order:[],loaded:false,error:null,stale:false,sample:false,asOf:null,fetching:false,
     sel:null,from:"USD",to:"NGN",amt:100,query:"",sort:"default",onlyFav:false,favs:{},
     auto:true,interval:300,left:300};
   var hist={ts:null,h:{}};
@@ -330,7 +336,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
     });
 
     state.rates=next;state.order=codes;state.loaded=true;state.error=null;
-    state.stale=!!d.stale;state.asOf=when;
+    state.stale=!!d.stale;state.sample=!!d.sample;state.asOf=when;
     if(!next[state.from]&&state.from!=="NGN")state.from=codes[0];
     if(!next[state.to]&&state.to!=="NGN")state.to="NGN";
     fillSelects();renderChips();renderCards(true);renderConv();paintStatus();
@@ -457,6 +463,12 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
       s.className="tag"+(state.error?" warn":"");
       s.textContent=state.error?"Offline":"Connecting";
       u.textContent=state.error?"Couldn't load rates":"Loading rates…";
+      return;
+    }
+    if(state.sample){
+      s.className="tag warn";
+      s.textContent="Sample";
+      u.textContent="Sample rates — add the Aboki API key for live data";
       return;
     }
     var ageMin=(Date.now()-state.asOf.getTime())/60000;
