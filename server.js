@@ -98,5 +98,5 @@ const server = http.createServer(function (req, res) {
 });
 
 server.listen(PORT, HOST, function () {
-  console.log("MyAboki Naira Rates listening on http://" + HOST + ":" + PORT);
+  console.log("Official Naira Rates listening on http://" + HOST + ":" + PORT);
 });

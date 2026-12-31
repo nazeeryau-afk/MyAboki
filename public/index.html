@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MyAboki Naira Rates</title>
-<meta property="og:title" content="MyAboki Naira Rates">
+<title>Official Naira Rates</title>
+<meta name="description" content="Official market Naira exchange rates and a currency converter. Rates by ExchangeRate-API.">
+<meta property="og:title" content="Official Naira Rates">
+<meta property="og:description" content="Official market Naira exchange rates and a currency converter. Rates by ExchangeRate-API.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -113,7 +115,7 @@ h1{font:700 25px/1.1 var(--f-display);letter-spacing:-.02em;margin:0}
 .spark-wrap.up{color:var(--up)} .spark-wrap.down{color:var(--down)} .spark-wrap.flat{color:var(--muted);opacity:.7}
 .spark-wrap svg{display:block;width:100%;height:100%;overflow:visible}
 .spark-wrap .dot{position:absolute;right:0;width:7px;height:7px;border-radius:50%;background:currentColor;transform:translate(50%,-50%)}
-.c-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c-prices{display:grid;grid-template-columns:1fr;gap:8px}
 .lbl{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .val{display:block;font:600 15px var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:6px;margin-left:-3px;padding:1px 3px}
 @keyframes fUp{from{background:color-mix(in srgb,var(--up) 30%,transparent)}to{background:transparent}}
@@ -156,6 +158,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
 .meta dt{color:var(--muted);flex:none} .meta dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .conv .btn{width:100%;justify-content:center}
 .foot{margin-top:22px;font-size:11.5px;color:var(--muted);text-align:center}
+.foot a{color:inherit}
 
 .toast{position:fixed;left:50%;bottom:0;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px);z-index:20}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -174,6 +177,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
       <div class="mark" aria-hidden="true">₦</div>
       <div style="min-width:0">
         <h1>Naira Rates</h1>
+        <div class="sub">Official market rates</div>
         <div class="sub"><span id="status" class="tag">Connecting</span><span id="updated">Loading rates…</span></div>
       </div>
     </div>
@@ -209,9 +213,9 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
         </div>
         <a class="btn ghost jump" href="#converter">Convert ↓</a>
       </div>
-      <p class="legend"><b>Buy</b> is what dealers pay you for foreign cash. <b>Sell</b> is what dealers charge you.</p>
+      <p class="legend">Each <b>Rate</b> is how many Naira one unit of that currency is worth on the official market.</p>
       <div class="cards" id="cards" aria-live="polite"></div>
-      <p class="foot">Black market rates from Aboki Forex, updated hourly at the source. Indicative only, so confirm with your dealer before you trade.</p>
+      <p class="foot">Official market rates, updated daily. Indicative only. <a href="https://www.exchangerate-api.com">Rates by ExchangeRate-API</a></p>
     </main>
 
     <aside class="panel conv" id="converter" aria-labelledby="conv-h">
@@ -269,7 +273,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
   var r2=function(v){return Math.round(v*100)/100};
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 
-  var state={rates:{},order:[],loaded:false,error:null,stale:false,sample:false,asOf:null,fetching:false,
+  var state={rates:{},order:[],loaded:false,error:null,stale:false,asOf:null,fetching:false,
     sel:null,from:"USD",to:"NGN",amt:100,query:"",sort:"default",onlyFav:false,favs:{},
     auto:true,interval:300,left:300};
   var hist={ts:null,h:{}};
@@ -336,7 +340,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
     });
 
     state.rates=next;state.order=codes;state.loaded=true;state.error=null;
-    state.stale=!!d.stale;state.sample=!!d.sample;state.asOf=when;
+    state.stale=!!d.stale;state.asOf=when;
     if(!next[state.from]&&state.from!=="NGN")state.from=codes[0];
     if(!next[state.to]&&state.to!=="NGN")state.to="NGN";
     fillSelects();renderChips();renderCards(true);renderConv();paintStatus();
@@ -406,18 +410,17 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
       var ch=c.change,dir=ch===null||ch===0?"flat":(ch>0?"up":"down");
       var fc=flash&&c.flash?(" f-"+c.flash):"";
       var chip=ch===null?"—":(dir==="flat"?"0.00":(ch>0?"▲ ":"▼ ")+nf.format(Math.abs(ch)));
-      var detail=c.series.length>1?"Seen here: low ₦"+nf.format(c.low)+" · high ₦"+nf.format(c.high):"Trend builds up after the next hourly update";
+      var detail=c.series.length>1?"Seen here: low ₦"+nf.format(c.low)+" · high ₦"+nf.format(c.high):"Trend builds up after the next daily update";
       return '<article class="card'+(sel?" is-sel":"")+'" data-code="'+esc(c.code)+'">'+
         '<span class="wm" aria-hidden="true">'+esc(c.sym)+'</span>'+
-        '<button class="card-main" type="button" data-act="select" aria-pressed="'+sel+'" aria-label="'+esc(c.name)+', buy '+nf.format(c.buy)+' naira, sell '+nf.format(c.sell)+' naira">'+
+        '<button class="card-main" type="button" data-act="select" aria-pressed="'+sel+'" aria-label="'+esc(c.name)+', '+nf.format(c.buy)+' naira">'+
           '<span class="c-head"><span class="flag">'+c.flag+'</span><span class="code">'+esc(c.code)+'</span></span>'+
           '<span class="c-name">'+esc(c.name)+'</span>'+
           '<span class="spark-wrap '+dir+'">'+spark(c)+'</span>'+
           '<span class="c-prices">'+
-            '<span><span class="lbl">Buy</span><span class="val'+fc+'">₦'+nf.format(c.buy)+'</span></span>'+
-            '<span><span class="lbl">Sell</span><span class="val'+fc+'">₦'+nf.format(c.sell)+'</span></span>'+
+            '<span><span class="lbl">Rate</span><span class="val'+fc+'">₦'+nf.format(c.buy)+'</span></span>'+
           '</span>'+
-          '<span class="c-foot"><span class="chg '+dir+'">'+chip+'</span><span>Spread ₦'+nf.format(r2(c.sell-c.buy))+'</span></span>'+
+          '<span class="c-foot"><span class="chg '+dir+'">'+chip+'</span><span>Official market</span></span>'+
           (sel?'<span class="c-detail">'+detail+'</span>':'')+
         '</button>'+
         '<button class="star" type="button" data-act="star" aria-pressed="'+fav+'" aria-label="'+(fav?"Unpin ":"Pin ")+esc(c.code)+'">'+(fav?"★":"☆")+'</button>'+
@@ -425,7 +428,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
     }).join("");
   }
 
-  // Converter. Buy = what dealers pay you. Sell = what dealers charge you.
+  // Converter uses the same official market rate in both directions.
   function fillSelects(){
     var opts='<option value="NGN">🇳🇬 NGN</option>'+state.order.map(function(k){var c=state.rates[k];return '<option value="'+esc(k)+'">'+c.flag+' '+esc(k)+'</option>'}).join("");
     $("#from").innerHTML=opts;$("#to").innerHTML=opts;
@@ -441,9 +444,9 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
   function basisText(){
     var f=state.rates[state.from],t=state.rates[state.to];
     if(state.from===state.to)return "Same currency";
-    if(state.from==="NGN")return t?"Sell rate ₦"+nf.format(t.sell)+" per "+state.to:"--";
-    if(state.to==="NGN")return f?"Buy rate ₦"+nf.format(f.buy)+" per "+state.from:"--";
-    return "Buy "+state.from+", sell "+state.to;
+    if(state.from==="NGN")return t?"Rate ₦"+nf.format(t.sell)+" per "+state.to:"--";
+    if(state.to==="NGN")return f?"Rate ₦"+nf.format(f.buy)+" per "+state.from:"--";
+    return "Official market rate";
   }
   function fmtRate(x){return x>=1?nf.format(x):x.toLocaleString("en-NG",{maximumSignificantDigits:3})}
   function renderChips(){
@@ -465,14 +468,8 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
       u.textContent=state.error?"Couldn't load rates":"Loading rates…";
       return;
     }
-    if(state.sample){
-      s.className="tag warn";
-      s.textContent="Sample";
-      u.textContent="Sample rates — add the Aboki API key for live data";
-      return;
-    }
     var ageMin=(Date.now()-state.asOf.getTime())/60000;
-    var late=state.stale||state.error||ageMin>90;
+    var late=state.stale||state.error||ageMin>36*60;
     s.className="tag "+(late?"warn":"ok");
     s.textContent=late?"Delayed":"Live";
     var now=new Date(),sameDay=state.asOf.toDateString()===now.toDateString();
