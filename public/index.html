@@ -253,7 +253,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
 
 <script>
 (function(){
-  var KEY="myaboki-prefs-v1", HKEY="myaboki-hist-v1", API="/api/rates";
+  var KEY="myaboki-prefs-v1", HKEY="myaboki-hist-v2", OLD_HKEY="myaboki-hist-v1", API="/api/rates";
   var META={
     USD:{name:"US Dollar",sym:"$",flag:"🇺🇸"},
     EUR:{name:"Euro",sym:"€",flag:"🇪🇺"},
@@ -276,7 +276,7 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
   var state={rates:{},order:[],loaded:false,error:null,stale:false,asOf:null,fetching:false,
     sel:null,from:"USD",to:"NGN",amt:100,query:"",sort:"default",onlyFav:false,favs:{},
     auto:true,interval:300,left:300};
-  var hist={ts:null,h:{}};
+  var hist={source:null,ts:null,h:{}};
 
   try{
     var p=JSON.parse(localStorage.getItem(KEY)||"null");
@@ -287,11 +287,13 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
       if(["default","high","move"].indexOf(p.sort)>-1)state.sort=p.sort;
     }
     var hh=JSON.parse(localStorage.getItem(HKEY)||"null");
-    if(hh&&hh.h)hist=hh;
+    if(hh&&hh.h&&hh.source)hist=hh;
+    localStorage.removeItem(OLD_HKEY);
   }catch(e){}
   state.left=state.interval;
   function savePrefs(){try{localStorage.setItem(KEY,JSON.stringify({favs:Object.keys(state.favs),auto:state.auto,interval:state.interval,sort:state.sort}))}catch(e){}}
   function saveHist(){try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}}
+  function resetHist(source){hist={source:source||null,ts:null,h:{}}}
 
   function num(v){v=Number(v);return isFinite(v)&&v>0?v:null}
 
@@ -319,13 +321,15 @@ h2{font:700 18px var(--f-display);margin:0;letter-spacing:-.01em}
     var when=new Date(d.timestamp);
     if(isNaN(when.getTime()))when=new Date();
     var tsKey=d.timestamp||when.toISOString().slice(0,13);
+    var source=d.source||"";
+    if(!source||hist.source!==source)resetHist(source);
     if(hist.ts!==tsKey){
       codes.forEach(function(c){
         var h=hist.h[c]||(hist.h[c]=[]);
         h.push([tsKey,next[c].buy]);
         if(h.length>48)h.shift();
       });
-      hist.ts=tsKey;saveHist();
+      hist.ts=tsKey;hist.source=source;saveHist();
     }
     var prev=state.rates;
     codes.forEach(function(c){
